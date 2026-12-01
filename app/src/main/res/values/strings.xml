@@ -5,45 +5,83 @@
     <string name="status_want_to_read">Quero ler</string>
     <string name="status_reading">Lendo</string>
     <string name="status_read">Lido</string>
+    <string name="status_hint_want_to_read">Este livro está na sua lista de próximas leituras.</string>
+    <string name="status_hint_reading">Leitura em andamento. Bom proveito!</string>
+    <string name="status_hint_read">Leitura concluída. Parabéns!</string>
+
+    <string name="action_back">Voltar</string>
+    <string name="action_retry">Tentar novamente</string>
+    <string name="action_search_books">Buscar livros</string>
+    <string name="action_show_all">Ver todos os livros</string>
+    <string name="action_remove">Remover da estante</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_clear">Limpar busca</string>
+    <string name="action_add_book">Adicionar “%1$s” à estante</string>
+    <string name="action_add_to_shelf">Adicionar à estante</string>
+    <string name="action_open_on_shelf">Já está na estante · Abrir</string>
 
     <string name="filter_all">Todos</string>
-    <string name="filter_group_description">Filtrar livros por status de leitura</string>
+    <string name="filter_label_with_count">%1$s (%2$d)</string>
     <plurals name="books_total">
         <item quantity="one">%d livro na estante</item>
         <item quantity="many">%d livros na estante</item>
         <item quantity="other">%d livros na estante</item>
     </plurals>
     <string name="books_filtered">%1$d de %2$d livros</string>
+    <string name="shelf_loading">Carregando sua estante…</string>
+    <string name="shelf_error_title">Não foi possível abrir a estante</string>
+    <string name="shelf_error_message">Os dados salvos no aparelho não puderam ser lidos.</string>
     <string name="empty_title">Nada por aqui</string>
-    <string name="empty_message_all">Sua estante ainda está vazia.</string>
+    <string name="empty_message_all">Sua estante está vazia. Busque livros para começar a sua lista de leitura.</string>
     <string name="empty_message_filtered">Nenhum livro com o status “%1$s”. Abra um livro e altere o status para vê-lo aqui.</string>
-    <string name="status_changed_message">“%1$s” agora está em %2$s</string>
-    <string name="action_undo">Desfazer</string>
 
     <plurals name="page_count">
         <item quantity="one">%d página</item>
         <item quantity="many">%d páginas</item>
         <item quantity="other">%d páginas</item>
     </plurals>
-    <string name="rating_short">★ %1$.1f</string>
-    <string name="rating_content_description">Avaliação %1$.1f de 5</string>
+    <string name="unknown_author">Autor desconhecido</string>
+    <string name="cover_content_description">Capa do livro %1$s</string>
+    <string name="rating_content_description">Avaliação %1$d de %2$d</string>
+    <string name="rate_action">Dar nota %1$d de %2$d</string>
+    <string name="rating_value">Sua nota: %1$d de %2$d</string>
+    <string name="no_rating">Toque nas estrelas para avaliar.</string>
 
     <string name="detail_title">Detalhes do livro</string>
-    <string name="action_back">Voltar</string>
-    <string name="book_not_found">Livro não encontrado.</string>
-    <string name="cover_content_description">Capa do livro %1$s</string>
+    <string name="book_not_found_title">Livro não encontrado</string>
+    <string name="book_not_found_message">Este livro não está mais na sua estante.</string>
     <string name="label_year">Ano</string>
     <string name="label_pages">Páginas</string>
     <string name="label_publisher">Editora</string>
-    <string name="label_rating">Avaliação</string>
-    <string name="label_genres">Gêneros</string>
-    <string name="label_synopsis">Sinopse</string>
     <string name="label_status">Status de leitura</string>
+    <string name="label_rating">Minha avaliação</string>
+    <string name="label_genres">Gêneros</string>
+    <string name="label_subjects">Assuntos</string>
+    <string name="label_synopsis">Sinopse</string>
     <string name="not_informed">Não informado</string>
-    <string name="rating_value">%1$.1f de 5</string>
-    <string name="no_rating">Ainda sem avaliação</string>
     <string name="no_synopsis">Sinopse não disponível.</string>
-    <string name="status_hint_want_to_read">Este livro está na sua lista de próximas leituras.</string>
-    <string name="status_hint_reading">Leitura em andamento. Bom proveito!</string>
-    <string name="status_hint_read">Leitura concluída. Parabéns!</string>
+    <string name="remove_dialog_title">Remover livro?</string>
+    <string name="remove_dialog_message">“%1$s” sairá da sua estante, junto com o status e a avaliação.</string>
+
+    <string name="search_title">Buscar livros</string>
+    <string name="search_label">Título, autor ou assunto</string>
+    <string name="search_placeholder">Ex.: Machado de Assis</string>
+    <string name="search_idle_title">Encontre sua próxima leitura</string>
+    <string name="search_idle_message">Digite um título, autor ou assunto e toque em buscar no teclado. Os resultados vêm da Open Library.</string>
+    <string name="search_loading">Buscando na Open Library…</string>
+    <string name="search_error_title">A busca falhou</string>
+    <string name="search_empty_title">Nenhum livro encontrado</string>
+    <string name="search_empty_message">Não encontramos resultados para “%1$s”. Tente outras palavras.</string>
+    <string name="on_shelf">Já está na estante</string>
+    <string name="book_added">“%1$s” foi adicionado à estante</string>
+
+    <string name="result_title">Livro encontrado</string>
+    <string name="details_loading">Carregando sinopse e assuntos…</string>
+    <string name="details_error">Não foi possível carregar a sinopse. %1$s</string>
+
+    <string name="error_no_connection">Verifique sua conexão com a internet e tente novamente.</string>
+    <string name="error_server">O servidor da Open Library não respondeu como esperado. Tente novamente em instantes.</string>
+    <string name="error_invalid_response">A resposta recebida está em um formato inesperado.</string>
+    <string name="error_unexpected">Ocorreu um erro inesperado.</string>
+    <string name="error_save">Não foi possível salvar a alteração. Tente novamente.</string>
 </resources>

@@ -1,81 +1,118 @@
 package com.thales.minhaestante.data
 
-import com.thales.minhaestante.data.model.Book
 import com.thales.minhaestante.data.model.ReadingStatus
+import com.thales.minhaestante.data.remote.SearchDocDto
+import com.thales.minhaestante.testing.FakeOpenLibraryApi
+import com.thales.minhaestante.testing.FakeShelfStorage
+import com.thales.minhaestante.testing.testBook
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertSame
-import org.junit.Before
+import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.IOException
 
 class BookRepositoryTest {
 
-    private lateinit var repository: BookRepository
+    private val seed = listOf(testBook("a"), testBook("b", ReadingStatus.READING))
+    private val storage = FakeShelfStorage()
+    private val api = FakeOpenLibraryApi()
+    private val repository = BookRepository(storage, api, seed)
 
-    @Before
-    fun setUp() {
-        repository = BookRepository(
-            listOf(
-                book(id = "a", status = ReadingStatus.WANT_TO_READ),
-                book(id = "b", status = ReadingStatus.READING),
-                book(id = "c", status = ReadingStatus.READING),
-            )
-        )
+    @Test
+    fun `primeira carga usa os livros iniciais e salva no armazenamento`() = runTest {
+        assertNull(repository.books.value)
+
+        repository.loadShelf()
+
+        assertEquals(seed, repository.books.value)
+        assertEquals(seed, storage.stored)
     }
 
     @Test
-    fun `getBooks sem filtro retorna todos os livros`() {
-        assertEquals(listOf("a", "b", "c"), repository.getBooks().map { it.id })
+    fun `carga usa os livros salvos quando existem`() = runTest {
+        val saved = listOf(testBook("x"))
+        storage.stored = saved
+
+        repository.loadShelf()
+
+        assertEquals(saved, repository.books.value)
+        assertEquals(0, storage.writeCount)
     }
 
     @Test
-    fun `getBooks com filtro retorna apenas o status pedido`() {
-        assertEquals(listOf("b", "c"), repository.getBooks(ReadingStatus.READING).map { it.id })
-        assertEquals(emptyList<Book>(), repository.getBooks(ReadingStatus.READ))
+    fun `carga repetida nao le o armazenamento de novo`() = runTest {
+        repository.loadShelf()
+        storage.stored = emptyList()
+
+        repository.loadShelf()
+
+        assertEquals(seed, repository.books.value)
     }
 
     @Test
-    fun `getBook retorna null para id inexistente`() {
-        assertNull(repository.getBook("nao-existe"))
-    }
+    fun `alterar status e nota persiste uma copia atualizada`() = runTest {
+        repository.loadShelf()
+        val original = repository.books.value!!.first { it.id == "a" }
 
-    @Test
-    fun `updateStatus gera uma copia sem alterar a instancia original`() {
-        val original = repository.getBook("a")!!
+        repository.updateStatus("a", ReadingStatus.READ)
+        repository.updateRating("a", 4)
 
-        val updated = repository.updateStatus("a", ReadingStatus.READ)
-
-        assertEquals(ReadingStatus.READ, updated?.status)
+        val updated = repository.books.value!!.first { it.id == "a" }
+        assertEquals(ReadingStatus.READ, updated.status)
+        assertEquals(4, updated.rating)
         assertEquals(ReadingStatus.WANT_TO_READ, original.status)
-        assertNotSame(original, updated)
-        assertEquals(updated, repository.getBook("a"))
+        assertEquals(repository.books.value, storage.stored)
     }
 
     @Test
-    fun `updateStatus com o mesmo status devolve o livro atual`() {
-        val current = repository.getBook("b")
+    fun `adicionar livro repetido nao duplica`() = runTest {
+        repository.loadShelf()
 
-        assertSame(current, repository.updateStatus("b", ReadingStatus.READING))
+        repository.addBook(testBook("c"))
+        repository.addBook(testBook("c"))
+
+        assertEquals(listOf("c", "a", "b"), repository.books.value!!.map { it.id })
     }
 
     @Test
-    fun `updateStatus retorna null para id inexistente`() {
-        assertNull(repository.updateStatus("nao-existe", ReadingStatus.READ))
+    fun `remover livro tira da estante`() = runTest {
+        repository.loadShelf()
+
+        repository.removeBook("a")
+
+        assertEquals(listOf("b"), repository.books.value!!.map { it.id })
     }
 
-    private fun book(id: String, status: ReadingStatus) = Book(
-        id = id,
-        title = "Livro $id",
-        subtitle = null,
-        author = "Autor",
-        publisher = null,
-        publicationYear = null,
-        pageCount = null,
-        genres = emptyList(),
-        synopsis = null,
-        rating = null,
-        status = status,
-        coverRes = null,
-    )
+    @Test
+    fun `falha ao salvar mantem o estado anterior`() = runTest {
+        repository.loadShelf()
+        storage.writeError = IOException("disco cheio")
+
+        val result = runCatching { repository.updateStatus("a", ReadingStatus.READ) }
+
+        assertTrue(result.exceptionOrNull() is IOException)
+        assertEquals(seed, repository.books.value)
+    }
+
+    @Test(expected = IllegalStateException::class)
+    fun `alterar antes de carregar falha`() = runTest {
+        repository.updateStatus("a", ReadingStatus.READ)
+    }
+
+    @Test
+    fun `busca descarta resultados invalidos e duplicados`() = runTest {
+        api.docs = listOf(
+            SearchDocDto(key = "/works/OL1W", title = "Válido", coverId = 10),
+            SearchDocDto(key = "/works/OL1W", title = "Duplicado"),
+            SearchDocDto(key = null, title = "Sem chave"),
+            SearchDocDto(key = "/works/OL2W", title = "   "),
+        )
+
+        val results = repository.search("  machado  ")
+
+        assertEquals("machado", api.lastQuery)
+        assertEquals(listOf("OL1W"), results.map { it.workId })
+        assertEquals("https://covers.openlibrary.org/b/id/10-M.jpg", results.single().coverUrl)
+    }
 }

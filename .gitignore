@@ -15,6 +15,7 @@ local.properties
 
 # Segredos: nunca versionar
 .env
+secrets.properties
 *.jks
 *.keystore
 
